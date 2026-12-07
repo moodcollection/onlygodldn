@@ -482,6 +482,20 @@ header.top .mnav a{text-decoration:none;font-size:17px;font-weight:700;padding:1
 header.top .mnav a:last-child{border-bottom:0}
 header.top nav{gap:18px}
 @media (min-width:900px){.burger,header.top .mnav{display:none!important}header.top nav{gap:28px}}
+
+/* ---- added-to-basket pop-up ---- */
+.added-scrim{position:fixed;inset:0;background:rgba(30,20,14,.5);z-index:55}
+.added-modal{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);width:min(380px,calc(100% - 32px));background:var(--paper);border-radius:10px;z-index:56;padding:22px 20px 20px;display:flex;flex-direction:column;gap:14px;box-shadow:0 20px 60px rgba(0,0,0,.3);animation:pop .18s ease-out}
+.added-modal[hidden],.added-scrim[hidden]{display:none}
+@keyframes pop{from{opacity:0;transform:translate(-50%,-46%)}to{opacity:1;transform:translate(-50%,-50%)}}
+.added-x{position:absolute;top:6px;right:6px}
+.added-head{display:flex;align-items:center;gap:8px;font-size:18px;font-weight:700;padding-right:36px}
+.added-head svg{background:var(--brown);color:var(--on);border-radius:50%;padding:4px;width:28px;height:28px;flex:0 0 28px}
+.added-item{display:grid;grid-template-columns:80px 1fr;gap:14px;align-items:center;padding:12px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.added-img{width:80px;aspect-ratio:4/5;border-radius:6px;background-color:#fff;background-size:cover;background-position:center}
+.added-price{font-weight:700;margin-top:6px}
+.added-modal .btn{width:100%}
+@media (prefers-reduced-motion:reduce){.added-modal{animation:none}}
 </style>
 </head>
 <body>
@@ -622,6 +636,21 @@ header.top nav{gap:18px}
   </div>
 </aside>
 
+<div class="added-scrim" id="addedScrim" hidden></div>
+<div class="added-modal" id="addedModal" role="dialog" aria-modal="true" aria-labelledby="addedTitle" hidden>
+  <button type="button" class="basket-x added-x" id="addedClose" aria-label="Close">×</button>
+  <div class="added-head" id="addedTitle">
+    <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>
+    Added to basket
+  </div>
+  <div class="added-item">
+    <div class="added-img" id="addedImg"></div>
+    <div><div class="bi-name" id="addedName"></div><div class="bi-meta" id="addedMeta"></div><div class="added-price" id="addedPrice"></div></div>
+  </div>
+  <button type="button" class="btn" id="addedView">VIEW BASKET (<span id="addedCount">1</span>)</button>
+  <button type="button" class="btn btn-ghost" id="addedContinue">CONTINUE SHOPPING</button>
+</div>
+
 
 
 <script>(function () {
@@ -695,10 +724,32 @@ header.top nav{gap:18px}
       if (found) { if (found.q < 10) found.q++; } else basket.push({ p: p, c: ci, z: z, q: 1 });
       save(); render();
       var note = btn.parentNode.querySelector('.added');
-      if (note) note.textContent = 'Added: ' + CAT[p].title + ', ' + CAT[p].colours[ci] + ', size ' + z;
+      if (note) note.textContent = '';
       var fab = $('basketOpen'); fab.classList.remove('bump'); void fab.offsetWidth; fab.classList.add('bump');
+      showAdded(p, ci, z, btn);
     });
   });
+
+  var addedFrom = null;
+  function showAdded(p, ci, z, from) {
+    var c = CAT[p]; addedFrom = from;
+    $('addedImg').className = 'added-img im-' + c.thumbs[ci];
+    $('addedName').textContent = c.title;
+    $('addedMeta').textContent = c.colours[ci] + ' · Size ' + z;
+    $('addedPrice').textContent = gbp(c.price);
+    $('addedCount').textContent = basket.reduce(function (n, it) { return n + it.q; }, 0);
+    $('addedModal').hidden = false; $('addedScrim').hidden = false;
+    $('addedView').focus();
+  }
+  function hideAdded(refocus) {
+    $('addedModal').hidden = true; $('addedScrim').hidden = true;
+    if (refocus && addedFrom) addedFrom.focus();
+  }
+  $('addedView').onclick = function () { hideAdded(false); openBasket(); };
+  $('addedContinue').onclick = function () { hideAdded(true); };
+  $('addedClose').onclick = function () { hideAdded(true); };
+  $('addedScrim').onclick = function () { hideAdded(true); };
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !$('addedModal').hidden) hideAdded(true); });
 
   $('checkoutBtn').onclick = function () {
     var b = this, err = $('basketErr');
