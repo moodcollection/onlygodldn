@@ -11,50 +11,12 @@ const CATALOG = {
       "Pink"
     ]
   },
-  "d0-s1": {
-    "title": "Repent Hoodie",
-    "price": 5000,
-    "colours": [
-      "Black",
-      "Brown (cream print)",
-      "Pink (black print)",
-      "Pink (white print)",
-      "White"
-    ]
-  },
-  "d0-s2": {
-    "title": "Repent Sweatshirt",
-    "price": 4000,
-    "colours": [
-      "Black",
-      "Brown (cream print)",
-      "Pink (black print)",
-      "Pink (white print)",
-      "White"
-    ]
-  },
   "d1-s0": {
     "title": "Whole World Tee",
     "price": 3500,
     "colours": [
       "White",
       "Beige"
-    ]
-  },
-  "d1-s1": {
-    "title": "Whole World Hoodie",
-    "price": 5000,
-    "colours": [
-      "Brown",
-      "White"
-    ]
-  },
-  "d1-s2": {
-    "title": "Whole World Sweatshirt",
-    "price": 4000,
-    "colours": [
-      "Brown",
-      "White"
     ]
   }
 };
