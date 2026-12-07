@@ -97,7 +97,7 @@ export default async (req) => {
 
   const origin = new URL(req.url).origin;
   params.append('mode', 'payment');
-  params.append('success_url', `${origin}/?order=success`);
+  params.append('success_url', `${origin}/thank-you.html`);
   params.append('cancel_url', `${origin}/#shop`);
   params.append('shipping_address_collection[allowed_countries][0]', 'GB');
   params.append('phone_number_collection[enabled]', 'true');
